@@ -1,0 +1,737 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParçaUyum | Akıllı Sepet Uyumluluk Sistemi Demo</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Yumuşak geçişler ve özel kaydırma çubuğu */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-in {
+      animation: slideIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen transition-colors duration-200">
+  <!-- Üst Bilgi ve Demo Kontrol Çubuğu -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Logo ve Başlık -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-md shadow-emerald-500/20">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">ParçaUyum</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Canlı Demo
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">E-ticaret siteleri için Akıllı Sepet Uyumluluk Motoru</p>
+        </div>
+      </div>
+
+      <!-- Hızlı Satış Sunumu Test Butonları -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          onclick="loadIncompatibleDemo()"
+          class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-2 active:scale-95"
+        >
+          <span>⚠️</span>
+          <span>Uyumsuz Örnek Sepet (DDR5 + DDR4)</span>
+        </button>
+        <button
+          onclick="loadCompatibleDemo()"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-2 active:scale-95"
+        >
+          <span>✅</span>
+          <span>Uyumlu Örnek Sepet</span>
+        </button>
+        <button
+          onclick="clearCart()"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs sm:text-sm font-medium transition active:scale-95"
+        >
+          Sepeti Temizle
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- SOL PANEL: Ürün Kataloğu -->
+      <section class="lg:col-span-7 xl:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Bilgisayar Parçaları Kataloğu</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Test etmek için farklı kategorilerden parçaları sepete ekleyin.</p>
+            </div>
+          </div>
+
+          <!-- Kategori Filtre Sekmeleri -->
+          <div id="categoryTabs" class="flex flex-wrap gap-2 pb-4 border-b border-slate-100">
+            <!-- JS ile doldurulacak -->
+          </div>
+
+          <!-- Ürün Kartları Grid -->
+          <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ PANEL: Canlı Sepetim ve Uyumluluk Durumu -->
+      <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+          <!-- Sepet Başlığı -->
+          <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+              </svg>
+              <h2 class="font-bold text-base">Sepetim</h2>
+            </div>
+            <span id="cartCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">
+              0 Ürün
+            </span>
+          </div>
+
+          <!-- AKILLI UYUMLULUK DURUM ÇUBUĞU -->
+          <div id="compatibilityBanner" class="p-4 border-b border-slate-100">
+            <!-- JS ile anlık güncellenecek -->
+          </div>
+
+          <!-- Uyumluluk Detay Uyarıları ve Otomatik Düzeltme -->
+          <div id="compatibilityAlerts" class="px-4 py-3 space-y-2.5 bg-slate-50/70 empty:hidden border-b border-slate-100">
+            <!-- JS ile doldurulacak -->
+          </div>
+
+          <!-- Sepetteki Ürünler Listesi -->
+          <div id="cartItems" class="p-4 space-y-3 max-h-[360px] overflow-y-auto custom-scrollbar">
+            <!-- JS ile doldurulacak -->
+          </div>
+
+          <!-- Alt Toplam ve Ödeme Alanı -->
+          <div class="p-5 bg-slate-50 border-t border-slate-200 space-y-4">
+            <!-- Güç Tüketimi Özeti -->
+            <div class="flex items-center justify-between text-xs text-slate-600 bg-white px-3 py-2 rounded-xl border border-slate-200">
+              <span>Tahmini Sistem Gücü:</span>
+              <span id="powerSummary" class="font-bold text-slate-900">0 W</span>
+            </div>
+
+            <div class="flex items-end justify-between">
+              <div>
+                <p class="text-xs text-slate-500">Toplam Tutar (KDV Dahil)</p>
+                <p id="totalPrice" class="text-2xl font-extrabold text-slate-900 tracking-tight">0 ₺</p>
+              </div>
+              <span class="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200">
+                Ücretsiz Kargo
+              </span>
+            </div>
+
+            <button
+              id="checkoutBtn"
+              onclick="handleCheckout()"
+              class="w-full py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.99]"
+            >
+              Alışverişi Tamamla
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Bildirim / Mesaj Kutusu (alert() yerine) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 text-sm font-medium flex items-center gap-2.5 animate-slide-in">
+    <span id="toastIcon">ℹ️</span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ÜRÜN VERİTABANI (Meta Veri Etiketleriyle)
+    // =========================================================================
+    const categories = [
+      { id: 'all', name: 'Tümü', icon: '📦' },
+      { id: 'cpu', name: 'İşlemci', icon: '🧠' },
+      { id: 'mobo', name: 'Anakart', icon: '🔌' },
+      { id: 'ram', name: 'RAM', icon: '⚡' },
+      { id: 'gpu', name: 'Ekran Kartı', icon: '🎮' },
+      { id: 'case', name: 'Kasa', icon: '🖥️' },
+      { id: 'psu', name: 'Güç Kaynağı', icon: '🔋' }
+    ];
+
+    const products = [
+      // İşlemciler
+      {
+        id: 'cpu-7500f',
+        category: 'cpu',
+        categoryName: 'İşlemci',
+        name: 'AMD Ryzen 5 7500F',
+        price: 5999,
+        badge: 'AM5',
+        specs: { socket: 'AM5', tdp: 65 },
+        desc: '6 Çekirdek, 5.0 GHz, AM5 Soket'
+      },
+      {
+        id: 'cpu-13400f',
+        category: 'cpu',
+        categoryName: 'İşlemci',
+        name: 'Intel Core i5-13400F',
+        price: 6899,
+        badge: 'LGA1700',
+        specs: { socket: 'LGA1700', tdp: 148 },
+        desc: '10 Çekirdek, 4.6 GHz, LGA1700 Soket'
+      },
+      // Anakartlar
+      {
+        id: 'mobo-b650',
+        category: 'mobo',
+        categoryName: 'Anakart',
+        name: 'MSI PRO B650M-P',
+        price: 4999,
+        badge: 'AM5 • DDR5',
+        specs: { socket: 'AM5', ramType: 'DDR5' },
+        desc: 'AM5 Soket, DDR5 Destekli, mATX'
+      },
+      {
+        id: 'mobo-b550',
+        category: 'mobo',
+        categoryName: 'Anakart',
+        name: 'ASUS Prime B550M-K',
+        price: 3499,
+        badge: 'AM4 • DDR4',
+        specs: { socket: 'AM4', ramType: 'DDR4' },
+        desc: 'AM4 Soket, DDR4 Destekli, mATX'
+      },
+      {
+        id: 'mobo-b760',
+        category: 'mobo',
+        categoryName: 'Anakart',
+        name: 'Gigabyte B760M DS3H',
+        price: 4299,
+        badge: 'LGA1700 • DDR4',
+        specs: { socket: 'LGA1700', ramType: 'DDR4' },
+        desc: 'LGA1700 Soket, DDR4 Destekli, mATX'
+      },
+      // RAM
+      {
+        id: 'ram-ddr5',
+        category: 'ram',
+        categoryName: 'RAM',
+        name: 'Kingston Fury Beast 32GB (2x16)',
+        price: 4499,
+        badge: 'DDR5',
+        specs: { ramType: 'DDR5' },
+        desc: 'DDR5 6000MHz CL36 Kit'
+      },
+      {
+        id: 'ram-ddr4',
+        category: 'ram',
+        categoryName: 'RAM',
+        name: 'Corsair Vengeance 16GB (2x8)',
+        price: 1699,
+        badge: 'DDR4',
+        specs: { ramType: 'DDR4' },
+        desc: 'DDR4 3200MHz CL16 Kit'
+      },
+      // Ekran Kartları
+      {
+        id: 'gpu-4070',
+        category: 'gpu',
+        categoryName: 'Ekran Kartı',
+        name: 'NVIDIA GeForce RTX 4070 12GB',
+        price: 23999,
+        badge: '300mm • 650W',
+        specs: { length: 300, recommendedPsu: 650, tdp: 200 },
+        desc: 'Uzunluk: 300mm, Önerilen PSU: 650W'
+      },
+      {
+        id: 'gpu-4090',
+        category: 'gpu',
+        categoryName: 'Ekran Kartı',
+        name: 'NVIDIA GeForce RTX 4090 24GB',
+        price: 78999,
+        badge: '340mm • 850W',
+        specs: { length: 340, recommendedPsu: 850, tdp: 450 },
+        desc: 'Uzunluk: 340mm, Önerilen PSU: 850W'
+      },
+      // Kasalar
+      {
+        id: 'case-compact',
+        category: 'case',
+        categoryName: 'Kasa',
+        name: 'Kompakt Mini-Tower Kasa',
+        price: 2199,
+        badge: 'Maks 280mm GPU',
+        specs: { maxGpuLength: 280 },
+        desc: 'Şık tasarım, Maks. GPU uzunluğu 280mm'
+      },
+      {
+        id: 'case-wide',
+        category: 'case',
+        categoryName: 'Kasa',
+        name: 'Geniş Mesh Mid-Tower Kasa',
+        price: 3899,
+        badge: 'Maks 360mm GPU',
+        specs: { maxGpuLength: 360 },
+        desc: 'Yüksek hava akışı, Maks. GPU uzunluğu 360mm'
+      },
+      // Güç Kaynakları
+      {
+        id: 'psu-550',
+        category: 'psu',
+        categoryName: 'Güç Kaynağı',
+        name: '550W 80+ Bronze PSU',
+        price: 1899,
+        badge: '550W',
+        specs: { watt: 550 },
+        desc: '550W Güç Çıkışı, 80+ Bronze'
+      },
+      {
+        id: 'psu-850',
+        category: 'psu',
+        categoryName: 'Güç Kaynağı',
+        name: '850W 80+ Gold Modüler PSU',
+        price: 4999,
+        badge: '850W',
+        specs: { watt: 850 },
+        desc: '850W Güç Çıkışı, 80+ Gold'
+      }
+    ];
+
+    // Uygulama Durumu (State)
+    let activeCategory = 'all';
+    let cart = [];
+
+    // =========================================================================
+    // 2. YARDIMCI FONKSİYONLAR
+    // =========================================================================
+    function formatPrice(amount) {
+      return new Intl.NumberFormat('tr-TR').format(amount) + ' ₺';
+    }
+
+    function showToast(message, icon = 'ℹ️') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function getProductById(id) {
+      return products.find(p => p.id === id);
+    }
+
+    // =========================================================================
+    // 3. SEPET YÖNETİMİ
+    // =========================================================================
+    function addToCart(productId) {
+      const product = getProductById(productId);
+      if (!product) return;
+
+      // Her kategoriden 1 ana parça tutarak kasa toplama deneyimini sadeleştir
+      const existingIndex = cart.findIndex(item => item.category === product.category);
+      if (existingIndex > -1) {
+        cart[existingIndex] = product;
+        showToast(`${product.categoryName} güncellendi: ${product.name}`, '🔄');
+      } else {
+        cart.push(product);
+        showToast(`${product.name} sepete eklendi`, '🛒');
+      }
+
+      renderAll();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      renderAll();
+    }
+
+    function clearCart() {
+      cart = [];
+      showToast('Sepet temizlendi', '🗑️');
+      renderAll();
+    }
+
+    // Tek tıkla örnek senaryolar (Satış sunumu için)
+    function loadIncompatibleDemo() {
+      cart = [
+        getProductById('cpu-7500f'),      // AM5
+        getProductById('mobo-b550'),      // AM4 • DDR4 (hem soket hem RAM çakışması!)
+        getProductById('ram-ddr5'),       // DDR5
+        getProductById('gpu-4090'),       // 340mm • 850W önerilen
+        getProductById('case-compact'),   // Maks 280mm (kasaya sığmaz!)
+        getProductById('psu-550')         // 550W (yetersiz güç!)
+      ];
+      showToast('Uyumsuz örnek sepet yüklendi (DDR5 + DDR4 vb.)', '⚠️');
+      renderAll();
+    }
+
+    function loadCompatibleDemo() {
+      cart = [
+        getProductById('cpu-7500f'),
+        getProductById('mobo-b650'),
+        getProductById('ram-ddr5'),
+        getProductById('gpu-4070'),
+        getProductById('case-wide'),
+        getProductById('psu-850')
+      ];
+      showToast('Tam uyumlu örnek sepet yüklendi!', '✅');
+      renderAll();
+    }
+
+    // Otomatik düzeltme aksiyonu
+    function replaceWithProduct(targetId) {
+      const target = getProductById(targetId);
+      if (!target) return;
+      const idx = cart.findIndex(item => item.category === target.category);
+      if (idx > -1) {
+        cart[idx] = target;
+      } else {
+        cart.push(target);
+      }
+      showToast(`Otomatik düzeltildi: ${target.name}`, '✨');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 4. AKILLI UYUMLULUK KURAL MOTORU
+    // =========================================================================
+    function analyzeCompatibility() {
+      const issues = []; // { level: 'error' | 'warning', title, message, fixLabel, fixProductId }
+
+      const cpu = cart.find(i => i.category === 'cpu');
+      const mobo = cart.find(i => i.category === 'mobo');
+      const ram = cart.find(i => i.category === 'ram');
+      const gpu = cart.find(i => i.category === 'gpu');
+      const pcCase = cart.find(i => i.category === 'case');
+      const psu = cart.find(i => i.category === 'psu');
+
+      // Tahmini güç tüketimi (taban sistem + CPU + GPU)
+      const basePower = cart.length > 0 ? 100 : 0;
+      const cpuPower = cpu ? cpu.specs.tdp : 0;
+      const gpuPower = gpu ? gpu.specs.tdp : 0;
+      const estimatedTotalWatt = basePower + cpuPower + gpuPower;
+      const requiredPsuWatt = gpu ? Math.max(gpu.specs.recommendedPsu, estimatedTotalWatt + 100) : estimatedTotalWatt;
+
+      // Kural A: İşlemci ve Anakart Soket Uyumu
+      if (cpu && mobo && cpu.specs.socket !== mobo.specs.socket) {
+        const compatibleMobo = products.find(p => p.category === 'mobo' && p.specs.socket === cpu.specs.socket);
+        issues.push({
+          level: 'error',
+          title: 'Soket Uyumsuzluğu',
+          message: `Sepetteki ${cpu.name} (${cpu.specs.socket}) ile ${mobo.name} (${mobo.specs.socket}) fiziksel olarak uyumlu değil.`,
+          fixLabel: compatibleMobo ? `Uyumlu ${compatibleMobo.specs.socket} Anakart ile Değiştir` : null,
+          fixProductId: compatibleMobo ? compatibleMobo.id : null
+        });
+      }
+
+      // Kural B: Anakart ve RAM (DDR4 / DDR5) Uyumu
+      if (mobo && ram && mobo.specs.ramType !== ram.specs.ramType) {
+        const compatibleRam = products.find(p => p.category === 'ram' && p.specs.ramType === mobo.specs.ramType);
+        issues.push({
+          level: 'error',
+          title: 'RAM Tipi Çakışması (DDR4/DDR5)',
+          message: `Sepetteki ${ram.specs.ramType} RAM (${ram.name}), seçtiğiniz ${mobo.specs.ramType} anakart (${mobo.name}) yuvasına oturmaz.`,
+          fixLabel: compatibleRam ? `Uyumlu ${compatibleRam.specs.ramType} RAM ile Değiştir` : null,
+          fixProductId: compatibleRam ? compatibleRam.id : null
+        });
+      }
+
+      // Kural C: Ekran Kartı Uzunluğu ve Kasa Uyumu
+      if (gpu && pcCase && gpu.specs.length > pcCase.specs.maxGpuLength) {
+        const compatibleCase = products.find(p => p.category === 'case' && p.specs.maxGpuLength >= gpu.specs.length);
+        issues.push({
+          level: 'error',
+          title: 'Ekran Kartı Kasaya Sığmıyor',
+          message: `${gpu.name} (${gpu.specs.length}mm), seçtiğiniz kasanın maksimum GPU sınırını (${pcCase.specs.maxGpuLength}mm) aşıyor.`,
+          fixLabel: compatibleCase ? `Geniş Kasa ile Değiştir (${compatibleCase.specs.maxGpuLength}mm)` : null,
+          fixProductId: compatibleCase ? compatibleCase.id : null
+        });
+      }
+
+      // Kural D: Güç Kaynağı (PSU) Watt Yeterliliği
+      if (psu && (psu.specs.watt < requiredPsuWatt)) {
+        const compatiblePsu = products.find(p => p.category === 'psu' && p.specs.watt >= requiredPsuWatt);
+        issues.push({
+          level: 'warning',
+          title: 'Güç Kaynağı (PSU) Yetersiz Kalabilir',
+          message: `Mevcut PSU (${psu.specs.watt}W), bu sistem için önerilen minimum kapasitenin (${requiredPsuWatt}W) altında.`,
+          fixLabel: compatiblePsu ? `${compatiblePsu.specs.watt}W PSU ile Değiştir` : null,
+          fixProductId: compatiblePsu ? compatiblePsu.id : null
+        });
+      }
+
+      return { issues, estimatedTotalWatt };
+    }
+
+    // =========================================================================
+    // 5. ARAYÜZ RENDER İŞLEMLERİ
+    // =========================================================================
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = categories.map(cat => {
+        const isActive = activeCategory === cat.id;
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 active:scale-95 ${
+              isActive
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }"
+          >
+            <span>${cat.icon}</span>
+            <span>${cat.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(categoryId) {
+      activeCategory = categoryId;
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('productGrid');
+      const filtered = activeCategory === 'all'
+        ? products
+        : products.filter(p => p.category === activeCategory);
+
+      container.innerHTML = filtered.map(product => {
+        const inCart = cart.some(item => item.id === product.id);
+        return `
+          <div class="group bg-white rounded-2xl border ${inCart ? 'border-emerald-400 ring-1 ring-emerald-400/30' : 'border-slate-200 hover:border-slate-300'} p-4 flex flex-col justify-between transition shadow-sm hover:shadow-md">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  ${product.categoryName}
+                </span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                  ${product.badge}
+                </span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug mb-1">
+                ${product.name}
+              </h3>
+              <p class="text-xs text-slate-500 mb-4">${product.desc}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+              <span class="text-base font-extrabold text-slate-900">${formatPrice(product.price)}</span>
+              <button
+                onclick="addToCart('${product.id}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${
+                  inCart
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                }"
+              >
+                ${inCart ? '✓ Sepette' : '+ Sepete Ekle'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCartAndCompatibility() {
+      const { issues, estimatedTotalWatt } = analyzeCompatibility();
+      const hasError = issues.some(i => i.level === 'error');
+      const hasWarning = issues.some(i => i.level === 'warning');
+
+      // Ürün sayısı
+      document.getElementById('cartCountBadge').textContent = `${cart.length} Ürün`;
+      document.getElementById('powerSummary').textContent = `${estimatedTotalWatt} W`;
+
+      // Durum Çubuğu (Banner)
+      const banner = document.getElementById('compatibilityBanner');
+      if (cart.length === 0) {
+        banner.className = 'p-4 border-b border-slate-100 bg-slate-50';
+        banner.innerHTML = `
+          <div class="flex items-center gap-3 text-slate-600">
+            <span class="text-xl">🛡️</span>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wide text-slate-700">Uyumluluk Kontrolü Hazır</p>
+              <p class="text-xs text-slate-500">Parça ekledikçe çakışmalar anlık olarak denetlenir.</p>
+            </div>
+          </div>
+        `;
+      } else if (hasError) {
+        const errorCount = issues.filter(i => i.level === 'error').length;
+        banner.className = 'p-4 border-b border-rose-200 bg-rose-50';
+        banner.innerHTML = `
+          <div class="flex items-center gap-3 text-rose-800">
+            <span class="text-2xl">🚨</span>
+            <div>
+              <p class="text-sm font-extrabold">${errorCount} Kritik Uyumsuzluk Tespit Edildi!</p>
+              <p class="text-xs text-rose-600">Ödeme yapmadan önce aşağıdaki parçaları kontrol edin.</p>
+            </div>
+          </div>
+        `;
+      } else if (hasWarning) {
+        banner.className = 'p-4 border-b border-amber-200 bg-amber-50';
+        banner.innerHTML = `
+          <div class="flex items-center gap-3 text-amber-900">
+            <span class="text-2xl">⚡</span>
+            <div>
+              <p class="text-sm font-extrabold">Güç Kaynağı (PSU) Uyarısı</p>
+              <p class="text-xs text-amber-700">Parçalar uyumlu ancak güç kapasitesi sınırda.</p>
+            </div>
+          </div>
+        `;
+      } else {
+        banner.className = 'p-4 border-b border-emerald-200 bg-emerald-50';
+        banner.innerHTML = `
+          <div class="flex items-center gap-3 text-emerald-900">
+            <span class="text-2xl">✅</span>
+            <div>
+              <p class="text-sm font-extrabold">Sisteminiz Tamamen Uyumlu</p>
+              <p class="text-xs text-emerald-700">Sepetinizdeki tüm parçalar birbiriyle sorunsuz çalışır.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Detay Uyarı Kartları ve Tek Tıkla Düzeltme
+      const alertsContainer = document.getElementById('compatibilityAlerts');
+      alertsContainer.innerHTML = issues.map(issue => {
+        const isErr = issue.level === 'error';
+        return `
+          <div class="p-3 rounded-xl border ${isErr ? 'bg-rose-50/80 border-rose-200' : 'bg-amber-50/80 border-amber-200'} animate-slide-in">
+            <p class="text-xs font-bold ${isErr ? 'text-rose-800' : 'text-amber-900'} mb-1">
+              ${isErr ? '✖' : '⚠'} ${issue.title}
+            </p>
+            <p class="text-xs ${isErr ? 'text-rose-700' : 'text-amber-800'} leading-relaxed mb-2.5">
+              ${issue.message}
+            </p>
+            ${issue.fixProductId ? `
+              <button
+                onclick="replaceWithProduct('${issue.fixProductId}')"
+                class="w-full py-1.5 px-3 rounded-lg text-[11px] font-bold transition active:scale-[0.98] ${
+                  isErr
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-amber-600 hover:bg-amber-700 text-white'
+                }"
+              >
+                ✨ ${issue.fixLabel}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Sepet Listesi
+      const cartContainer = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        cartContainer.innerHTML = `
+          <div class="py-10 text-center text-slate-400">
+            <p class="text-3xl mb-2">🛒</p>
+            <p class="text-sm font-medium text-slate-500">Sepetiniz şu an boş.</p>
+            <p class="text-xs mt-1">Soldan parça ekleyin veya üstteki örnek sepetleri deneyin.</p>
+          </div>
+        `;
+      } else {
+        cartContainer.innerHTML = cart.map(item => `
+          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">${item.categoryName}</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${item.name}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${item.badge} • <span class="font-bold text-slate-800">${formatPrice(item.price)}</span></p>
+            </div>
+            <button
+              onclick="removeFromCart('${item.id}')"
+              title="Sepetten Kaldır"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Toplam Fiyat ve Buton Durumu
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('totalPrice').textContent = formatPrice(total);
+
+      const checkoutBtn = document.getElementById('checkoutBtn');
+      if (cart.length === 0) {
+        checkoutBtn.className = 'w-full py-3.5 rounded-xl font-bold text-sm bg-slate-200 text-slate-400 cursor-not-allowed';
+        checkoutBtn.textContent = 'Sepetiniz Boş';
+      } else if (hasError) {
+        checkoutBtn.className = 'w-full py-3.5 rounded-xl font-bold text-sm bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition active:scale-[0.99]';
+        checkoutBtn.textContent = '⚠️ Uyumsuz Parçalar Var (Yine de İncele)';
+      } else {
+        checkoutBtn.className = 'w-full py-3.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition active:scale-[0.99]';
+        checkoutBtn.textContent = 'Güvenle Alışverişi Tamamla →';
+      }
+    }
+
+    function handleCheckout() {
+      if (cart.length === 0) return;
+      const { issues } = analyzeCompatibility();
+      const hasError = issues.some(i => i.level === 'error');
+      if (hasError) {
+        showToast('Lütfen ödeme öncesinde kırmızı uyumluluk hatalarını giderin!', '🚨');
+      } else {
+        showToast('Siparişiniz doğrulandı! (Canlı Demo Tamamlandı)', '🎉');
+      }
+    }
+
+    function renderAll() {
+      renderCategoryTabs();
+      renderProducts();
+      renderCartAndCompatibility();
+    }
+
+    // Sayfa yüklendiğinde başlat
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
+```
